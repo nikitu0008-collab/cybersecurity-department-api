@@ -1,0 +1,44 @@
+# bin/
+bin/
+obj/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Ee]xported/
+
+# .NET / NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Пользовательские секреты и локальные настройки
+appsettings.*.local.json
+.env
+.env.*
+*.local.json
+
+# ОС
+Thumbs.db
+Desktop.ini
+.DS_Store
