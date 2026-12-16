@@ -13,7 +13,7 @@
 - **Язык:** C#
 - **Фреймворк:** ASP.NET Core Web API
 - **База данных:** PostgreSQL (SQL-запросы и схема пишутся вручную)
-- **Доступ к данным:** ADO.NET, без ORM (Entity Framework Core не используется)
+- **Доступ к данным:** ADO.NET (`Npgsql`), без ORM (Entity Framework Core не используется)
 - **Документация API:** Swagger / OpenAPI
 - **Docker:** позже, по мере необходимости
 - **Автоматические тесты:** пока не предусмотрены
@@ -21,23 +21,56 @@
 ## Документация
 
 - [Техническое задание](./ТЗ.md)
+- [Нормализация данных](./docs/normalization.md)
+- [ER-диаграмма (draw.io)](./docs/ER-diagram.drawio) · [PNG-превью](./docs/ER-diagram.png)
+- [Фото исходных ненормализованных данных](./docs/unnormalized-data.png)
 
 ## Статус
 
-Сейчас подготовлено техническое задание. ER-диаграмма будет нарисована отдельно в draw.io и добавлена в репозиторий позже. SQL-скрипты и код приложения будут добавляться по мере выполнения практики.
+- Данные заказчика разобраны и приведены к 3НФ, спроектированы 7 таблиц.
+- Подготовлены ER-диаграмма (draw.io) и изображение исходного журнала.
+- Готовы SQL-миграции: исходный журнал, 7 миграций по сущностям, индексы, перенос данных журнала в нормализованные таблицы и запросы отчётов.
+- Реализован консольный мигратор `cybersecurity-department-api.Migrator` (применяет SQL-файлы по порядку и ведёт учёт в `schema_migrations`).
+- Каркас API и CRUD-операции — следующий этап.
 
-## Планируемая структура проекта
+## Структура проекта
 
 ```text
 .
 ├── README.md
 ├── ТЗ.md
-├── sql/                      # ручные SQL-скрипты (появятся позже)
-└── CybersecurityDepartment.Api/
-    ├── Controllers/          # HTTP-эндпоинты
-    ├── Services/             # бизнес-логика и валидация
-    ├── Repositories/         # работа с PostgreSQL через ADO.NET
-    ├── Models/               # DTO и модели данных
-    ├── Exceptions/           # собственные исключения
-    └── Program.cs
+├── docs/
+│   ├── normalization.md          # разбор и нормализация данных (1НФ → 2НФ → 3НФ)
+│   ├── unnormalized-data.png     # фото исходного ненормализованного журнала
+│   ├── ER-diagram.drawio         # ER-диаграмма для draw.io
+│   └── ER-diagram.png            # превью ER-диаграммы
+└── src/
+    └── cybersecurity-department-api.Migrator/
+        ├── Program.cs            # применение SQL-миграций через Npgsql
+        ├── appsettings.json      # строка подключения к PostgreSQL
+        └── sql/
+            ├── 00_create_raw_journal.sql       # исходный ненормализованный журнал
+            ├── 01_create_employees.sql         # миграция 1/7
+            ├── 02_create_assets.sql            # миграция 2/7
+            ├── 03_create_vulnerabilities.sql   # миграция 3/7
+            ├── 04_create_incidents.sql         # миграция 4/7
+            ├── 05_create_measures.sql          # миграция 5/7
+            ├── 06_create_access_requests.sql   # миграция 6/7
+            ├── 07_create_security_audits.sql   # миграция 7/7
+            ├── 08_create_indexes.sql           # индексы
+            ├── 09_migrate_raw_journal.sql      # миграция данных журнала в 7 таблиц
+            └── queries/
+                └── 04_queries.sql              # проверочные запросы и 7 отчётов
 ```
+
+## Применение миграций
+
+1. Создайте базу данных `cybersecurity_department` в PostgreSQL.
+2. При необходимости измените строку подключения в `src/cybersecurity-department-api.Migrator/appsettings.json` или задайте переменную окружения `ConnectionStrings__Postgres`.
+3. Запустите мигратор:
+
+```bash
+dotnet run --project src/cybersecurity-department-api.Migrator
+```
+
+Мигратор применяет SQL-файлы из `sql/` по порядку номеров и пропускает уже применённые (учёт ведётся в таблице `schema_migrations`). После применения в БД будет 7 нормализованных таблиц с данными, перенесёнными из журнала заказчика: 2 сотрудника, 1 актив, 2 уязвимости, 2 инцидента, 1 мероприятие, 2 заявки на доступ и 2 проверки.
