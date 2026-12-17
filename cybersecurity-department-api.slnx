@@ -1,2 +1,6 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/cybersecurity-department-api.Api/cybersecurity-department-api.Api.csproj" />
+    <Project Path="src/cybersecurity-department-api.Migrator/cybersecurity-department-api.Migrator.csproj" />
+  </Folder>
 </Solution>
