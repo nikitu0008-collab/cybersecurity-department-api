@@ -24,6 +24,7 @@
 - [Нормализация данных](./docs/normalization.md)
 - [ER-диаграмма (draw.io)](./docs/ER-diagram.drawio) · [PNG-превью](./docs/ER-diagram.png)
 - [Фото исходных ненормализованных данных](./docs/unnormalized-data.png)
+- [Ручная проверка API](./docs/manual-testing.md)
 
 ## Статус
 
@@ -32,7 +33,7 @@
 - Готовы SQL-миграции: исходный журнал, 7 миграций по сущностям, индексы, перенос данных журнала в нормализованные таблицы и запросы отчётов.
 - Реализован консольный мигратор `cybersecurity-department-api.Migrator` (применяет SQL-файлы по порядку и ведёт учёт в `schema_migrations`).
 - Реализовано API: CRUD для всех 7 сущностей, фильтры, допустимые переходы статусов, автозаполнение дат, 7 отчётов и обработка ошибок в формате ProblemDetails.
-- Проверены сборка проекта, запуск API и доступность Swagger. Ручная проверка CRUD и отчётов выполняется после запуска PostgreSQL.
+- Проверены сборка проекта, запуск API, доступность Swagger, CRUD всех сущностей, бизнес-правила и все 7 отчётов на локальном PostgreSQL (чек-лист — в [docs/manual-testing.md](./docs/manual-testing.md)).
 
 ## Структура проекта
 
@@ -45,7 +46,8 @@
 │   ├── normalization.md          # разбор и нормализация данных (1НФ → 2НФ → 3НФ)
 │   ├── unnormalized-data.png     # фото исходного ненормализованного журнала
 │   ├── ER-diagram.drawio         # ER-диаграмма для draw.io
-│   └── ER-diagram.png            # превью ER-диаграммы
+│   ├── ER-diagram.png            # превью ER-диаграммы
+│   └── manual-testing.md         # чек-лист ручной проверки API
 └── src/
     ├── cybersecurity-department-api.Api/
     │   ├── Controllers/          # контроллеры сущностей и ReportsController
