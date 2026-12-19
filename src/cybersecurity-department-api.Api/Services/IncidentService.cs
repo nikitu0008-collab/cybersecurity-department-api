@@ -116,5 +116,6 @@ public class IncidentService
             ? null
             : incident.Description.Trim();
         incident.Severity = DomainValues.Check(incident.Severity, DomainValues.Criticalities, "severity");
+        incident.Status = DomainValues.CheckOptional(incident.Status, DomainValues.IncidentStatuses, "status");
     }
 }

@@ -125,6 +125,8 @@ public class SecurityAuditService
 
         audit.Title = audit.Title.Trim();
         audit.AuditType = DomainValues.Check(audit.AuditType, DomainValues.AuditTypes, "auditType");
+        audit.Status = DomainValues.CheckOptional(audit.Status, DomainValues.AuditStatuses, "status");
+        audit.Result = DomainValues.CheckOptional(audit.Result, DomainValues.AuditResults, "result");
         audit.Description = string.IsNullOrWhiteSpace(audit.Description)
             ? null
             : audit.Description.Trim();

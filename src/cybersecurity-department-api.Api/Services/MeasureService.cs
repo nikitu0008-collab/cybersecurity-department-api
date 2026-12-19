@@ -109,5 +109,6 @@ public class MeasureService
             ? null
             : measure.Description.Trim();
         measure.Priority = DomainValues.Check(measure.Priority, DomainValues.MeasurePriorities, "priority");
+        measure.Status = DomainValues.CheckOptional(measure.Status, DomainValues.MeasureStatuses, "status");
     }
 }

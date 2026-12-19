@@ -118,6 +118,7 @@ public class AccessRequestService
         }
 
         request.AccessLevel = DomainValues.Check(request.AccessLevel, DomainValues.AccessLevels, "accessLevel");
+        request.Status = DomainValues.CheckOptional(request.Status, DomainValues.AccessRequestStatuses, "status");
         request.Reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim();
     }
 }
