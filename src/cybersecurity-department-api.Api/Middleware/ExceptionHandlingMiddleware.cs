@@ -22,8 +22,6 @@ public class ExceptionHandlingMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при обработке запроса {Method} {Path}", context.Request.Method, context.Request.Path);
-
             var (status, title, detail) = ex switch
             {
                 NotFoundException => (StatusCodes.Status404NotFound, "Ресурс не найден", ex.Message),
@@ -33,6 +31,17 @@ public class ExceptionHandlingMiddleware
                 BadHttpRequestException => (StatusCodes.Status400BadRequest, "Некорректный запрос", "Проверьте параметры запроса"),
                 _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера", "Произошла непредвиденная ошибка")
             };
+
+            if (status >= StatusCodes.Status500InternalServerError)
+            {
+                _logger.LogError(ex, "Ошибка при обработке запроса {Method} {Path}", context.Request.Method, context.Request.Path);
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "Запрос {Method} {Path} завершён с кодом {Status}: {Detail}",
+                    context.Request.Method, context.Request.Path, status, detail);
+            }
 
             if (context.Response.HasStarted)
             {
