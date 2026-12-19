@@ -15,7 +15,7 @@ public class Employee
     public string Position { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Укажите email")]
-    [RegularExpression(@"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$", ErrorMessage = "Некорректный email")]
+    [RegularExpression(@"^\s*[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\s*$", ErrorMessage = "Некорректный email")]
     [StringLength(255)]
     public string Email { get; set; } = string.Empty;
 
