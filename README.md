@@ -25,6 +25,7 @@
 - [ER-диаграмма (draw.io)](./docs/ER-diagram.drawio) · [PNG-превью](./docs/ER-diagram.png)
 - [Фото исходных ненормализованных данных](./docs/unnormalized-data.png)
 - [Ручная проверка API](./docs/manual-testing.md)
+- [Примеры запросов для Swagger/Postman/REST Client](./docs/api.http)
 
 ## Статус
 
@@ -47,7 +48,8 @@
 │   ├── unnormalized-data.png     # фото исходного ненормализованного журнала
 │   ├── ER-diagram.drawio         # ER-диаграмма для draw.io
 │   ├── ER-diagram.png            # превью ER-диаграммы
-│   └── manual-testing.md         # чек-лист ручной проверки API
+│   ├── manual-testing.md         # чек-лист ручной проверки API
+│   └── api.http                  # примеры HTTP-запросов
 └── src/
     ├── cybersecurity-department-api.Api/
     │   ├── Controllers/          # контроллеры сущностей и ReportsController

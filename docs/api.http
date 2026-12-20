@@ -1,0 +1,260 @@
+@host = http://localhost:5080
+@contentType = application/json
+
+### Сотрудники: список
+GET {{host}}/api/employees
+
+### Сотрудники: поиск по ФИО и должности
+GET {{host}}/api/employees?search=Петров
+
+### Сотрудники: по id
+GET {{host}}/api/employees/1
+
+### Сотрудники: создание
+POST {{host}}/api/employees
+Content-Type: {{contentType}}
+
+{
+  "fullName": "Сидоров С.С.",
+  "position": "тестировщик",
+  "email": "sidorov@example.ru",
+  "phone": "+7 900 300-30-30",
+  "hiredAt": "2026-01-15"
+}
+
+### Сотрудники: изменение
+PUT {{host}}/api/employees/3
+Content-Type: {{contentType}}
+
+{
+  "fullName": "Сидоров С.С.",
+  "position": "старший тестировщик",
+  "email": "sidorov@example.ru",
+  "phone": null,
+  "hiredAt": "2026-01-15"
+}
+
+### Сотрудники: удаление
+DELETE {{host}}/api/employees/3
+
+### Активы: список и фильтры
+GET {{host}}/api/assets
+### Активы: фильтр по типу и критичности
+GET {{host}}/api/assets?type=сервер&criticality=critical
+### Активы: поиск по названию и IP
+GET {{host}}/api/assets?search=10.0.1.10
+
+### Активы: создание
+POST {{host}}/api/assets
+Content-Type: {{contentType}}
+
+{
+  "name": "Тестовый сервер",
+  "assetType": "сервер",
+  "criticality": "high",
+  "ipAddress": "10.9.9.9",
+  "description": "Актив для ручной проверки"
+}
+
+### Активы: изменение
+PUT {{host}}/api/assets/2
+Content-Type: {{contentType}}
+
+{
+  "name": "Тестовый сервер 2",
+  "assetType": "приложение",
+  "criticality": "medium",
+  "ipAddress": null,
+  "description": null
+}
+
+### Активы: удаление (используемый актив вернёт 409)
+DELETE {{host}}/api/assets/2
+
+### Уязвимости: список и фильтры
+GET {{host}}/api/vulnerabilities
+### Уязвимости: фильтр по статусу, критичности и активу
+GET {{host}}/api/vulnerabilities?status=in_progress&severity=high&assetId=1
+
+### Уязвимости: создание
+POST {{host}}/api/vulnerabilities
+Content-Type: {{contentType}}
+
+{
+  "assetId": 1,
+  "title": "Тестовая уязвимость",
+  "cve": "CVE-2099-0001",
+  "description": "Описание уязвимости",
+  "severity": "high",
+  "status": "open",
+  "discoveredAt": "2026-03-01"
+}
+
+### Уязвимости: перевод в resolved (заполняет resolvedAt)
+PUT {{host}}/api/vulnerabilities/3
+Content-Type: {{contentType}}
+
+{
+  "assetId": 1,
+  "title": "Тестовая уязвимость",
+  "cve": "CVE-2099-0001",
+  "description": null,
+  "severity": "critical",
+  "status": "resolved",
+  "discoveredAt": "2026-03-01"
+}
+
+### Уязвимости: удаление
+DELETE {{host}}/api/vulnerabilities/3
+
+### Инциденты: список и фильтры
+GET {{host}}/api/incidents
+### Инциденты: фильтр по статусу, критичности, активу и ответственному
+GET {{host}}/api/incidents?status=investigating&severity=high&assetId=1&employeeId=2
+
+### Инциденты: создание (создаётся в статусе new)
+POST {{host}}/api/incidents
+Content-Type: {{contentType}}
+
+{
+  "assetId": 1,
+  "responsibleEmployeeId": 2,
+  "title": "Тестовый инцидент",
+  "description": "Описание инцидента",
+  "severity": "critical"
+}
+
+### Инциденты: смена статуса
+PATCH {{host}}/api/incidents/3/status
+Content-Type: {{contentType}}
+
+{
+  "status": "investigating"
+}
+
+### Инциденты: удаление
+DELETE {{host}}/api/incidents/3
+
+### Мероприятия: список и фильтры
+GET {{host}}/api/measures
+### Мероприятия: фильтр по статусу, приоритету, исполнителю и уязвимости
+GET {{host}}/api/measures?status=planned&priority=high&employeeId=2&vulnerabilityId=1
+
+### Мероприятия: создание (создаётся в статусе planned)
+POST {{host}}/api/measures
+Content-Type: {{contentType}}
+
+{
+  "vulnerabilityId": 1,
+  "assigneeEmployeeId": 2,
+  "title": "Тестовое мероприятие",
+  "description": "Описание мероприятия",
+  "priority": "medium",
+  "dueDate": "2026-04-01"
+}
+
+### Мероприятия: смена статуса (done заполняет completedAt)
+PATCH {{host}}/api/measures/2/status
+Content-Type: {{contentType}}
+
+{
+  "status": "done"
+}
+
+### Мероприятия: удаление
+DELETE {{host}}/api/measures/2
+
+### Заявки на доступ: список и фильтры
+GET {{host}}/api/access-requests
+### Заявки: фильтр по статусу, сотруднику, активу и уровню доступа
+GET {{host}}/api/access-requests?status=approved&employeeId=2&assetId=1&accessLevel=admin
+
+### Заявки: создание (создаётся в статусе pending)
+POST {{host}}/api/access-requests
+Content-Type: {{contentType}}
+
+{
+  "employeeId": 1,
+  "assetId": 1,
+  "approverEmployeeId": 2,
+  "accessLevel": "read",
+  "reason": "Нужен доступ для проверки"
+}
+
+### Заявки: одобрение (заполняет reviewedAt)
+PATCH {{host}}/api/access-requests/3/status
+Content-Type: {{contentType}}
+
+{
+  "status": "approved"
+}
+
+### Заявки: отзыв (заполняет revokedAt)
+PATCH {{host}}/api/access-requests/3/status
+Content-Type: {{contentType}}
+
+{
+  "status": "revoked"
+}
+
+### Заявки: удаление
+DELETE {{host}}/api/access-requests/3
+
+### Проверки: список и фильтры
+GET {{host}}/api/security-audits
+### Проверки: фильтр по статусу, типу, активу и аудитору
+GET {{host}}/api/security-audits?status=in_progress&auditType=unscheduled&assetId=1
+
+### Проверки: создание (создаётся в статусе planned)
+POST {{host}}/api/security-audits
+Content-Type: {{contentType}}
+
+{
+  "assetId": 1,
+  "auditorEmployeeId": 2,
+  "title": "Тестовая проверка",
+  "auditType": "external",
+  "plannedDate": "2026-04-10",
+  "description": "Описание проверки"
+}
+
+### Проверки: начало проведения
+PATCH {{host}}/api/security-audits/3/status
+Content-Type: {{contentType}}
+
+{
+  "status": "in_progress"
+}
+
+### Проверки: завершение (обязателен result)
+PATCH {{host}}/api/security-audits/3/status
+Content-Type: {{contentType}}
+
+{
+  "status": "completed",
+  "result": "violations_found"
+}
+
+### Проверки: удаление
+DELETE {{host}}/api/security-audits/3
+
+### Отчёт 1: открытые уязвимости по критичности и активам
+GET {{host}}/api/reports/open-vulnerabilities
+
+### Отчёт 2: инциденты по статусам за период
+GET {{host}}/api/reports/incidents-by-status?from=2026-02-01&to=2026-02-28
+
+### Отчёт 3: просроченные мероприятия
+GET {{host}}/api/reports/overdue-measures
+
+### Отчёт 4: активы с открытыми уязвимостями high/critical
+GET {{host}}/api/reports/critical-assets
+
+### Отчёт 5: нагрузка по сотрудникам
+GET {{host}}/api/reports/employee-workload
+
+### Отчёт 6: действующие доступы сотрудников
+GET {{host}}/api/reports/active-accesses
+
+### Отчёт 7: проверки по статусам и результатам за период
+GET {{host}}/api/reports/audits-by-result?from=2026-02-01&to=2026-02-28
