@@ -64,6 +64,30 @@ var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+app.UseStatusCodePages(async context =>
+{
+    var http = context.HttpContext;
+    var status = http.Response.StatusCode;
+    if (status < 400)
+    {
+        return;
+    }
+
+    var (title, detail) = status switch
+    {
+        StatusCodes.Status404NotFound => ("Ресурс не найден", "Запрошенный ресурс не найден"),
+        StatusCodes.Status405MethodNotAllowed => ("Метод не поддерживается", "HTTP-метод не поддерживается для этого ресурса"),
+        StatusCodes.Status415UnsupportedMediaType => ("Неподдерживаемый тип содержимого", "Ожидается JSON в теле запроса"),
+        _ => ("Ошибка запроса", "Не удалось обработать запрос")
+    };
+
+    await Results.Problem(
+        statusCode: status,
+        title: title,
+        detail: detail,
+        instance: http.Request.Path).ExecuteAsync(http);
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
