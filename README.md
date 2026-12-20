@@ -83,6 +83,23 @@
                 └── 04_queries.sql              # проверочные запросы и 7 отчётов
 ```
 
+## Быстрый старт
+
+```bash
+# 1. Создайте базу данных (или сделайте это через pgAdmin / DBeaver)
+createdb -U postgres cybersecurity_department
+
+# 2. Примените миграции
+dotnet run --project src/cybersecurity-department-api.Migrator
+
+# 3. Запустите API
+dotnet run --project src/cybersecurity-department-api.Api
+```
+
+Swagger UI: <http://localhost:5080/swagger>. Примеры запросов — в [docs/api.http](./docs/api.http), чек-лист приёмки — в [docs/manual-testing.md](./docs/manual-testing.md).
+
+По умолчанию используется строка подключения `Host=localhost;Port=5432;Database=cybersecurity_department;Username=postgres;Password=postgres`. Если параметры отличаются, задайте свою строку подключения через `appsettings.Development.json`, пользовательские секреты или переменную окружения `ConnectionStrings__Postgres`.
+
 ## Применение миграций
 
 1. Создайте базу данных `cybersecurity_department` в PostgreSQL.
