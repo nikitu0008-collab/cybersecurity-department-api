@@ -53,6 +53,7 @@
 - Несуществующие связанные записи: `assetId`, `employeeId`, `approverEmployeeId`, `vulnerabilityId`, `auditorEmployeeId`.
 - Некорректные параметры фильтрации и период отчёта, где `from > to`.
 - Ответ — `ProblemDetails` с полями `title`, `status`, `detail`, `instance`.
+- Неизвестный маршрут, неподдерживаемый HTTP-метод и неверный `Content-Type` также возвращают `ProblemDetails` (`404`, `405`, `415`).
 
 ### 3. Ошибки 404 и 409
 
