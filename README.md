@@ -79,6 +79,7 @@
             ├── 07_create_security_audits.sql   # миграция 7/7
             ├── 08_create_indexes.sql           # индексы
             ├── 09_migrate_raw_journal.sql      # миграция данных журнала в 7 таблиц
+            ├── 10_unique_employee_email_ci.sql # уникальность email без учёта регистра
             └── queries/
                 └── 04_queries.sql              # проверочные запросы и 7 отчётов
 ```

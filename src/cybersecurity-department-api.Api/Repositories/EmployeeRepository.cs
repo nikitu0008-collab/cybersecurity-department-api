@@ -132,7 +132,7 @@ public class EmployeeRepository
     {
         await using var connection = await _database.OpenConnectionAsync();
         await using var command = new NpgsqlCommand(
-            "SELECT EXISTS(SELECT 1 FROM employees WHERE email = @email AND id <> @exclude_id);", connection);
+            "SELECT EXISTS(SELECT 1 FROM employees WHERE lower(email) = lower(@email) AND id <> @exclude_id);", connection);
         command.Parameters.AddWithValue("email", email);
         command.Parameters.AddWithValue("exclude_id", excludeId ?? 0);
         return (bool)(await command.ExecuteScalarAsync() ?? false);
