@@ -50,6 +50,7 @@ builder.Services.AddScoped<MeasureRepository>();
 builder.Services.AddScoped<AccessRequestRepository>();
 builder.Services.AddScoped<SecurityAuditRepository>();
 builder.Services.AddScoped<ReportRepository>();
+builder.Services.AddScoped<UserRepository>();
 
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<AssetService>();
@@ -59,10 +60,13 @@ builder.Services.AddScoped<MeasureService>();
 builder.Services.AddScoped<AccessRequestService>();
 builder.Services.AddScoped<SecurityAuditService>();
 builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseStatusCodePages(async context =>
 {

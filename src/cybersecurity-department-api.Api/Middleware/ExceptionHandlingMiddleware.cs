@@ -27,6 +27,7 @@ public class ExceptionHandlingMiddleware
                 NotFoundException => (StatusCodes.Status404NotFound, "Ресурс не найден", ex.Message),
                 ValidationException => (StatusCodes.Status400BadRequest, "Ошибка валидации", ex.Message),
                 ConflictException => (StatusCodes.Status409Conflict, "Конфликт", ex.Message),
+                UnauthorizedException => (StatusCodes.Status401Unauthorized, "Ошибка входа", ex.Message),
                 PostgresException pg => FromPostgres(pg),
                 BadHttpRequestException => (StatusCodes.Status400BadRequest, "Некорректный запрос", "Проверьте параметры запроса"),
                 _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера", "Произошла непредвиденная ошибка")

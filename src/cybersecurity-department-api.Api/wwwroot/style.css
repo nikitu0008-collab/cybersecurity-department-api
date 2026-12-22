@@ -1,0 +1,145 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    font-family: Arial, sans-serif;
+    background: #eef1f5;
+    color: #222;
+}
+
+.page {
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 0 0 5px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.subtitle {
+    margin: 0 0 20px;
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+}
+
+.card {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #ccd3dc;
+    border-radius: 6px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.tab {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #b7c0cb;
+    border-radius: 4px;
+    background: #f5f7fa;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tab.active {
+    border-color: #2d6cdf;
+    background: #2d6cdf;
+    color: #fff;
+}
+
+h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+label {
+    display: block;
+    margin: 10px 0 4px;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #b7c0cb;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: 2px solid #9dbcf3;
+    border-color: #2d6cdf;
+}
+
+.main-btn {
+    width: 100%;
+    margin-top: 15px;
+    padding: 10px;
+    border: 0;
+    border-radius: 4px;
+    background: #2d6cdf;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.main-btn:hover {
+    background: #2357b5;
+}
+
+.hidden {
+    display: none;
+}
+
+.error {
+    display: none;
+    margin-top: 12px;
+    padding: 8px;
+    border: 1px solid #f0a8a8;
+    border-radius: 4px;
+    background: #fde8e8;
+    color: #8b1a1a;
+    font-size: 13px;
+    word-break: break-word;
+}
+
+.ok {
+    display: none;
+    margin-top: 12px;
+    padding: 8px;
+    border: 1px solid #9fd39f;
+    border-radius: 4px;
+    background: #e8f7e8;
+    color: #1d6b1d;
+    font-size: 13px;
+}
+
+.ok:not(:empty) {
+    display: block;
+}
+
+#account-box p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.footer {
+    margin-top: 16px;
+    text-align: center;
+    color: #777;
+    font-size: 12px;
+}
+
+.footer a {
+    color: #2d6cdf;
+}
