@@ -1,24 +1,28 @@
 using CybersecurityDepartment.Api.Exceptions;
 using CybersecurityDepartment.Api.Models;
 using CybersecurityDepartment.Api.Repositories;
+using CybersecurityDepartment.Api.Validation;
 using Npgsql;
 
 namespace CybersecurityDepartment.Api.Services;
 
 public class AuthService
 {
-    private readonly UserRepository _users;
+    private readonly IUserRepository _users;
+    private readonly SessionService _sessions;
 
-    public AuthService(UserRepository users)
+    public AuthService(IUserRepository users, SessionService sessions)
     {
         _users = users;
+        _sessions = sessions;
     }
 
-    public async Task<UserResponse> RegisterAsync(RegisterRequest request)
+    public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
     {
         var email = request.Email.Trim().ToLowerInvariant();
         var fullName = request.FullName.Trim();
         var phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
+        var role = DomainValues.Check(request.Role ?? "manager", DomainValues.UserRoles, "role");
 
         if (request.Password != request.ConfirmPassword)
         {
@@ -35,12 +39,14 @@ public class AuthService
             Email = email,
             PasswordHash = PasswordHasher.Hash(request.Password),
             FullName = fullName,
-            Phone = phone
+            Phone = phone,
+            Role = role
         };
 
         try
         {
-            return ToResponse(await _users.CreateAsync(user));
+            var created = ToResponse(await _users.CreateAsync(user));
+            return new AuthResponse { Token = _sessions.Create(created), User = created };
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
@@ -48,7 +54,7 @@ public class AuthService
         }
     }
 
-    public async Task<UserResponse> LoginAsync(LoginRequest request)
+    public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
         var email = request.Email.Trim().ToLowerInvariant();
         var user = await _users.GetByEmailAsync(email);
@@ -58,10 +64,59 @@ public class AuthService
             throw new UnauthorizedException("Неверный email или пароль");
         }
 
-        return ToResponse(user);
+        var response = ToResponse(user);
+        return new AuthResponse { Token = _sessions.Create(response), User = response };
     }
 
-    private static UserResponse ToResponse(User user)
+    public async Task<List<UserResponse>> GetUsersAsync(UserResponse currentUser)
+    {
+        EnsureAdmin(currentUser);
+        var users = await _users.GetAllAsync();
+        return users.Select(ToResponse).ToList();
+    }
+
+    public async Task<UserResponse> ChangeRoleAsync(long id, string role, UserResponse currentUser)
+    {
+        EnsureAdmin(currentUser);
+        role = DomainValues.Check(role, DomainValues.UserRoles, "role");
+        if (currentUser.Id == id)
+        {
+            throw new ConflictException("Нельзя изменить собственную роль");
+        }
+
+        var updated = await _users.UpdateRoleAsync(id, role);
+        if (updated == null)
+        {
+            throw new NotFoundException($"Пользователь с id={id} не найден");
+        }
+
+        return ToResponse(updated);
+    }
+
+    public async Task DeleteUserAsync(long id, UserResponse currentUser)
+    {
+        EnsureAdmin(currentUser);
+        if (currentUser.Id == id)
+        {
+            throw new ConflictException("Нельзя удалить собственный аккаунт");
+        }
+
+        var deleted = await _users.DeleteAsync(id);
+        if (!deleted)
+        {
+            throw new NotFoundException($"Пользователь с id={id} не найден");
+        }
+    }
+
+    private static void EnsureAdmin(UserResponse currentUser)
+    {
+        if (currentUser.Role != "admin")
+        {
+            throw new ForbiddenException("Доступ разрешен только администратору");
+        }
+    }
+
+    public static UserResponse ToResponse(User user)
     {
         return new UserResponse
         {
@@ -69,6 +124,7 @@ public class AuthService
             Email = user.Email,
             FullName = user.FullName,
             Phone = user.Phone,
+            Role = user.Role,
             CreatedAt = user.CreatedAt
         };
     }

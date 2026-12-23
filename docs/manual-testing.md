@@ -1,8 +1,25 @@
-# Ручная проверка API
+# Проверка API
 
-Автоматизированные тесты в проекте не предусмотрены (ТЗ, раздел 2). Приёмка выполняется вручную через Swagger UI или Postman.
+## Автоматические модульные тесты (NUnit)
 
-## Подготовка
+В проекте предусмотрены автоматические модульные тесты NUnit (`src/cybersecurity-department-api.Tests`).
+
+Запуск:
+
+```bash
+dotnet test cybersecurity-department-api.slnx
+```
+
+Покрытие на уровне модулей:
+- `PasswordHasher` — хеширование и проверка пароля;
+- `DomainValues` — проверка допустимых значений/ID;
+- `StatusTransitions` — допустимые и недопустимые переходы статусов для инцидентов, мер, заявок на доступ, аудитов и уязвимостей.
+
+## Ручная проверка по сценариям
+
+Ручная проверка выполняется через Swagger UI / Postman / `docs/api.http`.
+
+### Подготовка
 
 1. Применить миграции:
 
@@ -18,83 +35,59 @@
 
 3. Открыть Swagger UI: <http://localhost:5080/swagger>.
 
-После миграций в базе содержатся исходные данные журнала:
-
-| Таблица | Записей |
-|---|---|
-| `employees` | 2 |
-| `assets` | 1 |
-| `vulnerabilities` | 2 |
-| `incidents` | 2 |
-| `measures` | 1 |
-| `access_requests` | 2 |
-| `security_audits` | 2 |
-
 ## Чек-лист
 
-### 1. CRUD и фильтры
+### 1. Авторизация и роли
 
-| Ресурс | Проверка | Ожидаемый результат |
-|---|---|---|
-| `/api/employees` | `GET`, `GET ?search=Петров`, `GET ?search=инженер` | `200`, поиск по ФИО и должности |
-| | `POST`, `PUT /{id}`, `DELETE /{id}` | `201` + `Location`, `200`, `204` |
-| `/api/assets` | `GET ?type=сервер&criticality=critical`, `GET ?search=10.0.1.10` | `200`, фильтрация по типу/критичности и поиск по названию/IP |
-| `/api/vulnerabilities` | `GET ?status=in_progress&severity=high&assetId=1` | `200`, найдена `CVE-2026-1234` |
-| `/api/incidents` | `GET ?status=investigating&severity=high&assetId=1&employeeId=2` | `200`, найден инцидент «Попытка несанкционированного доступа» |
-| `/api/measures` | `GET ?status=planned&priority=high&employeeId=2&vulnerabilityId=1` | `200`, найдено «Установить патч» |
-| `/api/access-requests` | `GET ?status=approved&employeeId=2&assetId=1&accessLevel=admin` | `200`, найдена заявка с уровнем `admin` |
-| `/api/security-audits` | `GET ?status=in_progress&auditType=unscheduled&assetId=1` | `200`, найдена «Внеплановая проверка» |
-
-### 2. Валидация (400)
-
-- Отсутствуют обязательные поля (`fullName`, `position`, `email`, `name`, `title`, `severity`, `priority`, `dueDate`, `accessLevel`, `auditType`, `plannedDate`, `status` в `PATCH`).
-- Некорректный email (`not-an-email`).
-- Неизвестные значения: тип актива, критичность, критичность уязвимости, статус, приоритет, уровень доступа, тип и результат проверки.
-- Несуществующие связанные записи: `assetId`, `employeeId`, `approverEmployeeId`, `vulnerabilityId`, `auditorEmployeeId`.
-- Некорректные параметры фильтрации и период отчёта, где `from > to`.
-- Ответ — `ProblemDetails` с полями `title`, `status`, `detail`, `instance`.
-- Неизвестный маршрут, неподдерживаемый HTTP-метод и неверный `Content-Type` также возвращают `ProblemDetails` (`404`, `405`, `415`).
-
-### 3. Ошибки 404 и 409
-
-| Ситуация | Код |
+| Сценарий | Ожидание |
 |---|---|
-| `GET`/`PUT`/`DELETE`/`PATCH` для несуществующего `id` | `404` |
-| Повторный email сотрудника при `POST` и `PUT` (без учёта регистра) | `409` |
-| Удаление актива, используемого в уязвимостях, инцидентах, заявках или проверках | `409` |
-| Недопустимый переход статуса | `409` |
+| `POST /api/auth/register` (manager/admin) | `201`, возвращается token + user |
+| `POST /api/auth/login` | `200`, возвращается token + user |
+| `GET /api/auth/me` без токена | `401` |
+| `GET /api/auth/me` с Bearer token | `200` |
+| `GET /api/users` под manager | `403` |
+| `GET /api/users` под admin | `200`, список пользователей |
+| `PATCH /api/users/{id}/role` под admin | `200`, роль изменена |
+| `DELETE /api/users/{id}` под admin | `204` |
+| admin удаляет/меняет сам себя | `409` |
 
-### 4. Переходы статусов и автоматические даты
+### 2. CRUD и фильтры
 
-| Сущность | Допустимые переходы (`PATCH /{id}/status`) | Автозаполнение |
-|---|---|---|
-| Инциденты | `new → investigating`; `investigating → contained` или `resolved`; `contained → resolved`; `resolved → closed` | `closed` → `closedAt`; инцидент создаётся в `new` |
-| Мероприятия | `planned` / `in_progress` / `done` — переходы между всеми статусами | `done` → `completedAt`; возврат в `planned` или `in_progress` очищает дату; создаётся в `planned` |
-| Заявки на доступ | `pending → approved` или `rejected`; `approved → revoked`; `rejected` и `revoked` — конечные | `approved`/`rejected` → `reviewedAt`; `revoked` → `revokedAt`; создаётся в `pending` |
-| Проверки | `planned → in_progress` или `canceled`; `in_progress → completed` или `canceled`; `completed` и `canceled` — конечные | `completed` → `completedAt` и обязательный `result` (`passed` / `violations_found`); создаётся в `planned` |
-| Уязвимости | Статус задаётся в `POST`/`PUT`: `open`, `in_progress`, `resolved`, `accepted` | `resolved` → `resolvedAt`; возврат в `open`/`in_progress` очищает дату; создаётся в `open` |
+Проверить CRUD (GET/POST/PUT/DELETE) и фильтры для:
+- `/api/employees`
+- `/api/assets`
+- `/api/vulnerabilities`
+- `/api/incidents`
+- `/api/measures`
+- `/api/access-requests`
+- `/api/security-audits`
 
-Пример запроса:
+### 3. Статусы
 
-```http
-PATCH /api/incidents/1/status
-Content-Type: application/json
+Проверить допустимые/недопустимые переходы статусов через PATCH `/{id}/status`:
+- incidents: `new -> investigating -> contained/resolved -> closed`
+- measures: `planned -> in_progress -> done`
+- access-requests: `pending -> approved/rejected`, `approved -> revoked`
+- security-audits: `planned -> in_progress/completed/canceled`, `in_progress -> completed/canceled` (для completed нужен `result`)
+- vulnerabilities: `open -> in_progress/resolved/accepted`
 
-{ "status": "contained" }
-```
+### 4. Ошибки
+
+| Сценарий | Код |
+|---|---|
+| Невалидные поля/формат | `400` |
+| Несуществующий ресурс | `404` |
+| Дубликат/конфликт бизнес-правила/FK | `409` |
+| Нет токена/неверный токен | `401` |
+| Нет прав администратора | `403` |
 
 ### 5. Отчёты
 
-| Эндпоинт | Проверка |
-|---|---|
-| `GET /api/reports/open-vulnerabilities` | открытые уязвимости (`open`, `in_progress`) по активам и критичности |
-| `GET /api/reports/incidents-by-status` | инциденты по статусам; поддерживается `from`/`to` |
-| `GET /api/reports/overdue-measures` | просроченные мероприятия (`due_date < CURRENT_DATE`, статус не `done`) |
-| `GET /api/reports/critical-assets` | активы с открытыми уязвимостями `high`/`critical` |
-| `GET /api/reports/employee-workload` | число инцидентов и мероприятий по сотрудникам |
-| `GET /api/reports/active-accesses` | одобренные и не отозванные доступы |
-| `GET /api/reports/audits-by-result` | проверки по статусам и результатам; поддерживается `from`/`to` |
-
-## Результат проверки
-
-Проверка выполнена на локальном экземпляре PostgreSQL: миграции применены с нуля, затем выполнено 161 ручных HTTP-проверки по чек-листу выше. Все проверки пройдены; после удаления тестовых записей в базе остались исходные данные журнала.
+Проверить endpoints `/api/reports/*`:
+- `open-vulnerabilities`
+- `incidents-by-status?from=&to=`
+- `overdue-measures`
+- `critical-assets`
+- `employee-workload`
+- `active-accesses`
+- `audits-by-result?from=&to=`

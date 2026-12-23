@@ -10,5 +10,7 @@ public class UserResponse
 
     public string? Phone { get; set; }
 
+    public string Role { get; set; } = "manager";
+
     public DateTime CreatedAt { get; set; }
 }

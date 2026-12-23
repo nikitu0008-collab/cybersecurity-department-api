@@ -16,7 +16,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
             .Where(item => item.Value != null && item.Value.Errors.Count > 0)
             .SelectMany(item => item.Value!.Errors)
             .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage)
-                ? "Некорректное значение"
+                ? "Некорректные данные"
                 : error.ErrorMessage);
 
         var problem = new ProblemDetails
@@ -50,7 +50,8 @@ builder.Services.AddScoped<MeasureRepository>();
 builder.Services.AddScoped<AccessRequestRepository>();
 builder.Services.AddScoped<SecurityAuditRepository>();
 builder.Services.AddScoped<ReportRepository>();
-builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddSingleton<SessionService>();
 
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<AssetService>();
@@ -81,7 +82,7 @@ app.UseStatusCodePages(async context =>
     {
         StatusCodes.Status404NotFound => ("Ресурс не найден", "Запрошенный ресурс не найден"),
         StatusCodes.Status405MethodNotAllowed => ("Метод не поддерживается", "HTTP-метод не поддерживается для этого ресурса"),
-        StatusCodes.Status415UnsupportedMediaType => ("Неподдерживаемый тип содержимого", "Ожидается JSON в теле запроса"),
+        StatusCodes.Status415UnsupportedMediaType => ("Неподдерживаемый тип содержимого", "Отправьте JSON в теле запроса"),
         _ => ("Ошибка запроса", "Не удалось обработать запрос")
     };
 
@@ -98,6 +99,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseSwagger();
+app.UseSwaggerUI();
+
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

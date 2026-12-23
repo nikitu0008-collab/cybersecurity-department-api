@@ -4,9 +4,9 @@ using Npgsql;
 
 namespace CybersecurityDepartment.Api.Repositories;
 
-public class UserRepository
+public class UserRepository : IUserRepository
 {
-    private const string Columns = "id, email, password_hash, full_name, phone, created_at";
+    private const string Columns = "id, email, password_hash, full_name, phone, role, created_at";
 
     private readonly Database _database;
 
@@ -24,8 +24,36 @@ public class UserRepository
             PasswordHash = reader.GetString(2),
             FullName = reader.GetString(3),
             Phone = reader.IsDBNull(4) ? null : reader.GetString(4),
-            CreatedAt = reader.GetDateTime(5)
+            Role = reader.GetString(5),
+            CreatedAt = reader.GetDateTime(6)
         };
+    }
+
+    public async Task<List<User>> GetAllAsync()
+    {
+        await using var connection = await _database.OpenConnectionAsync();
+        await using var command = new NpgsqlCommand(
+            $"SELECT {Columns} FROM users ORDER BY id;", connection);
+
+        var users = new List<User>();
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            users.Add(Map(reader));
+        }
+
+        return users;
+    }
+
+    public async Task<User?> GetByIdAsync(long id)
+    {
+        await using var connection = await _database.OpenConnectionAsync();
+        await using var command = new NpgsqlCommand(
+            $"SELECT {Columns} FROM users WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("id", id);
+
+        await using var reader = await command.ExecuteReaderAsync();
+        return await reader.ReadAsync() ? Map(reader) : null;
     }
 
     public async Task<User?> GetByEmailAsync(string email)
@@ -52,9 +80,9 @@ public class UserRepository
     public async Task<User> CreateAsync(User user)
     {
         const string sql = """
-            INSERT INTO users (email, password_hash, full_name, phone)
-            VALUES (@email, @password_hash, @full_name, @phone)
-            RETURNING id, email, password_hash, full_name, phone, created_at;
+            INSERT INTO users (email, password_hash, full_name, phone, role)
+            VALUES (@email, @password_hash, @full_name, @phone, @role)
+            RETURNING id, email, password_hash, full_name, phone, role, created_at;
             """;
 
         await using var connection = await _database.OpenConnectionAsync();
@@ -63,9 +91,36 @@ public class UserRepository
         command.Parameters.AddWithValue("password_hash", user.PasswordHash);
         command.Parameters.AddWithValue("full_name", user.FullName);
         command.Parameters.AddWithValue("phone", (object?)user.Phone ?? DBNull.Value);
+        command.Parameters.AddWithValue("role", user.Role);
 
         await using var reader = await command.ExecuteReaderAsync();
         await reader.ReadAsync();
         return Map(reader);
+    }
+
+    public async Task<User?> UpdateRoleAsync(long id, string role)
+    {
+        const string sql = """
+            UPDATE users
+            SET role = @role
+            WHERE id = @id
+            RETURNING id, email, password_hash, full_name, phone, role, created_at;
+            """;
+
+        await using var connection = await _database.OpenConnectionAsync();
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("role", role);
+
+        await using var reader = await command.ExecuteReaderAsync();
+        return await reader.ReadAsync() ? Map(reader) : null;
+    }
+
+    public async Task<bool> DeleteAsync(long id)
+    {
+        await using var connection = await _database.OpenConnectionAsync();
+        await using var command = new NpgsqlCommand("DELETE FROM users WHERE id = @id;", connection);
+        command.Parameters.AddWithValue("id", id);
+        return await command.ExecuteNonQueryAsync() > 0;
     }
 }

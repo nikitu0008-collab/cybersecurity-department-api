@@ -27,9 +27,10 @@ public class ExceptionHandlingMiddleware
                 NotFoundException => (StatusCodes.Status404NotFound, "Ресурс не найден", ex.Message),
                 ValidationException => (StatusCodes.Status400BadRequest, "Ошибка валидации", ex.Message),
                 ConflictException => (StatusCodes.Status409Conflict, "Конфликт", ex.Message),
-                UnauthorizedException => (StatusCodes.Status401Unauthorized, "Ошибка входа", ex.Message),
+                UnauthorizedException => (StatusCodes.Status401Unauthorized, "Ошибка авторизации", ex.Message),
+                ForbiddenException => (StatusCodes.Status403Forbidden, "Доступ запрещен", ex.Message),
                 PostgresException pg => FromPostgres(pg),
-                BadHttpRequestException => (StatusCodes.Status400BadRequest, "Некорректный запрос", "Проверьте параметры запроса"),
+                BadHttpRequestException => (StatusCodes.Status400BadRequest, "Некорректный запрос", "Проверьте формат запроса"),
                 _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера", "Произошла непредвиденная ошибка")
             };
 
@@ -39,8 +40,7 @@ public class ExceptionHandlingMiddleware
             }
             else
             {
-                _logger.LogWarning(
-                    "Запрос {Method} {Path} завершён с кодом {Status}: {Detail}",
+                _logger.LogWarning("Запрос {Method} {Path} завершился с кодом {Status}: {Detail}",
                     context.Request.Method, context.Request.Path, status, detail);
             }
 
@@ -62,11 +62,11 @@ public class ExceptionHandlingMiddleware
     {
         return ex.SqlState switch
         {
-            PostgresErrorCodes.UniqueViolation => (StatusCodes.Status409Conflict, "Конфликт", "Запись с такими данными уже существует"),
-            PostgresErrorCodes.ForeignKeyViolation => (StatusCodes.Status409Conflict, "Конфликт", "Операция нарушает связи между данными"),
+            PostgresErrorCodes.UniqueViolation => (StatusCodes.Status409Conflict, "Конфликт", "Запись с такими значениями уже существует"),
+            PostgresErrorCodes.ForeignKeyViolation => (StatusCodes.Status409Conflict, "Конфликт", "Нарушена ссылка на связанную запись"),
             PostgresErrorCodes.CheckViolation => (StatusCodes.Status409Conflict, "Конфликт", "Данные не соответствуют ограничениям базы данных"),
             PostgresErrorCodes.InvalidTextRepresentation => (StatusCodes.Status400BadRequest, "Ошибка валидации", "Некорректное значение параметра"),
-            _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера", "Произошла непредвиденная ошибка")
+            _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера", "Произошла ошибка базы данных")
         };
     }
 }

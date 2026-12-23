@@ -6,7 +6,7 @@ public static class DomainValues
 {
     public static readonly string[] AssetTypes =
     {
-        "сервер", "рабочая станция", "сетевое устройство", "приложение", "база данных", "другое"
+        "Сервер", "Рабочая станция", "Сетевое устройство", "Приложение", "База данных", "Другое"
     };
 
     public static readonly string[] Criticalities = { "low", "medium", "high", "critical" };
@@ -20,12 +20,13 @@ public static class DomainValues
     public static readonly string[] AuditTypes = { "planned", "unscheduled", "external" };
     public static readonly string[] AuditStatuses = { "planned", "in_progress", "completed", "canceled" };
     public static readonly string[] AuditResults = { "passed", "violations_found" };
+    public static readonly string[] UserRoles = { "admin", "manager" };
 
     public static string Check(string? value, string[] allowed, string fieldName)
     {
         if (string.IsNullOrWhiteSpace(value) || !allowed.Contains(value))
         {
-            throw new ValidationException($"Недопустимое значение поля «{fieldName}»");
+            throw new ValidationException($"Недопустимое значение поля '{fieldName}'");
         }
 
         return value;
@@ -45,7 +46,7 @@ public static class DomainValues
     {
         if (value is <= 0)
         {
-            throw new ValidationException($"Некорректное значение поля «{fieldName}»");
+            throw new ValidationException($"Недопустимое значение поля '{fieldName}'");
         }
     }
 }
